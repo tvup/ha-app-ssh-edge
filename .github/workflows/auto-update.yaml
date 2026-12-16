@@ -1,0 +1,39 @@
+name: Automatisk opdatering
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # Home Assistant kører på aarch64: byg og test på samme arkitektur
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Opdater fra upstream og byg
+        env:
+          COMMIT_MSG_FILE: ${{ runner.temp }}/commit-msg
+        run: bash .github/scripts/auto-update.sh
+
+      - name: Commit og push
+        env:
+          COMMIT_MSG_FILE: ${{ runner.temp }}/commit-msg
+        run: |
+          if [ ! -f "$COMMIT_MSG_FILE" ]; then
+            echo "Intet at committe."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ssh_edge/Dockerfile ssh_edge/config.yaml ssh_edge/packages.lock
+          git commit -F "$COMMIT_MSG_FILE"
+          git push

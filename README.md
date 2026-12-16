@@ -14,6 +14,15 @@ Indstillinger → Tilføjelser → Butik → ⋮ → Repositories → tilføj `h
 Kan ikke køre samtidig med den originale Terminal & SSH (begge bruger port 22).
 
 ## Opdatering
-Når upstream eller Alpine edge har en ny OpenSSH: hæv `version` i `ssh_edge/config.yaml` og opdatér tilføjelsen i HA (den genbygges).
+Sker automatisk. GitHub Action'en `Automatisk opdatering` kører hver nat og
+1. henter base-image og HA CLI-version fra upstream `home-assistant/app-ssh`,
+2. bygger imaget på aarch64 (nyeste OpenSSH fra edge og nyeste stable-pakker),
+3. skriver alle pakkeversioner til `ssh_edge/packages.lock`,
+4. hæver `version` i `ssh_edge/config.yaml` og committer, hvis noget er ændret.
+
+Home Assistant ser så en ny version og installerer den selv, når automatisk opdatering er slået til
+på tilføjelsen. Fejler buildet, committes intet, og GitHub sender en mail.
+
+Versionsformat: `<OpenSSH major.minor>.0-edge.<n>`; `n` starter forfra, når OpenSSH skifter version.
 
 Licens: Apache 2.0 (som upstream).
