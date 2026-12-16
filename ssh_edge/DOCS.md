@@ -66,9 +66,8 @@ password: ""
 apks: []
 server:
   tcp_forwarding: false
-git_sync:
-  enabled: true
-  schedule: "30 3 * * *"
+git_sync_enabled: true
+git_sync_schedule: "30 3 * * *"
 ```
 
 ### Option: `apks`
@@ -95,7 +94,7 @@ Specifies whether TCP port forwarding (-L -R etc.) is permitted or not.
 
 **Note**: _Enabling this option lowers the security of your SSH server! Nevertheless, this warning is debatable._
 
-### Option group `git_sync`
+### Options `git_sync_enabled` and `git_sync_schedule`
 
 Commits and pushes changes in `/config` to its git remote on a schedule, so the repository never falls far behind the running system. Runs `/usr/local/bin/ha-git-sync` from `crond`; you can also run it by hand.
 
@@ -106,13 +105,13 @@ Requirements:
 
 Each run commits all changes and pushes them. It never pulls: `/config` is the source of truth, so if the remote has commits `/config` lacks, it pushes nothing and notifies you to merge by hand. It commits nothing and creates a persistent notification in Home Assistant if new lines look like plaintext secrets (passwords, API keys, tokens, private keys) not using `!secret`, if a file is over 10 MB, or if the fetch or push fails. Output goes to the app log.
 
-#### Option `enabled`
+#### Option `git_sync_enabled`
 
-Turn the scheduled sync on or off.
+Turn the scheduled sync on or off. Optional; default on.
 
-#### Option `schedule`
+#### Option `git_sync_schedule`
 
-Cron expression (five fields) in the app's time zone. Default: every night at 03:30.
+Cron expression (five fields) in the app's time zone. Optional; default every night at 03:30.
 
 ## Network
 

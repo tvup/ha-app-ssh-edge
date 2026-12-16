@@ -13,12 +13,15 @@ configuration:
   server:
     name: Server
     description: SSH Server configuration
-  git_sync:
+  git_sync_enabled:
     name: Git sync of /config
     description: >-
-      Commit and push changes in /config to its git remote on a cron schedule.
+      Commit and push changes in /config to its git remote on a schedule.
       Requires /config to be a git repository with a push-capable SSH key in
       /root/.ssh. Aborts (and notifies Home Assistant) if new changes look
-      like plaintext secrets.
+      like plaintext secrets. Default on.
+  git_sync_schedule:
+    name: Git sync schedule
+    description: Cron expression (five fields). Default 30 3 * * * (03:30).
 network:
   22/tcp: SSH Port
