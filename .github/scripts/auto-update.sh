@@ -44,11 +44,14 @@ docker build --pull --no-cache -t "${IMAGE}" "${APP}"
 # --- 3. Pakkeliste -----------------------------------------------------------------
 had_lock=false
 [[ -f "${LOCK}" ]] && had_lock=true
-docker run --rm --entrypoint /bin/sh "${IMAGE}" -c 'apk info -v' | sort > "${LOCK}.new"
+docker run --rm --entrypoint /bin/sh "${IMAGE}" -c 'apk info -v' | LC_ALL=C sort > "${LOCK}.new"
 [[ -s "${LOCK}.new" ]] || { echo "Tom pakkeliste" >&2; exit 1; }
 
 if ${had_lock}; then
-    pkg_diff=$(diff "${LOCK}" "${LOCK}.new" | grep '^[<>]' || true)
+    # Sammenlign som mængder (uafhængigt af sorteringsrækkefølge):
+    # "< " = kun i gammel liste, "> " = kun i ny
+    pkg_diff=$(LC_ALL=C comm -3 <(LC_ALL=C sort "${LOCK}") "${LOCK}.new" \
+        | sed -e 's/^\t/> /' -e t -e 's/^/< /')
     if [[ -n "${pkg_diff}" ]]; then
         # Vis som "navn: gammel -> ny" ud fra de fjernede/tilføjede linjer
         summary=$(awk '
@@ -56,7 +59,7 @@ if ${had_lock}; then
             /^< / { split_pkg(substr($0,3)); old[name]=ver }
             /^> / { split_pkg(substr($0,3)); new[name]=ver }
             END {
-                for (n in new) print "  " n ": " ((n in old) ? old[n] : "(ny)") " -> " new[n]
+                for (n in new) if (!(n in old) || old[n] != new[n]) print "  " n ": " ((n in old) ? old[n] : "(ny)") " -> " new[n]
                 for (n in old) if (!(n in new)) print "  " n ": " old[n] " -> (fjernet)"
             }' <<<"${pkg_diff}" | sort)
         changes+=("Pakker:"$'\n'"${summary}")
