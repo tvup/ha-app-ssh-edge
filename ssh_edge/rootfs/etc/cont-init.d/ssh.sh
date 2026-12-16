@@ -14,9 +14,10 @@ chmod 700 /data/.ssh \
     || bashio::exit.nok \
         'Failed setting permissions on persistent .ssh folder'
 
-# Make Home Assistant TOKEN available for non-interactive SSH commands
+# Make the Supervisor API available for non-interactive SSH commands
 bashio::var.json \
-    supervisor_token "${SUPERVISOR_TOKEN}" \
+    supervisor_socket "${SUPERVISOR_SOCKET:-}" \
+    supervisor_token "${SUPERVISOR_TOKEN:-}" \
     | tempio \
         -template /usr/share/tempio/ssh.environment \
         -out /data/.ssh/environment

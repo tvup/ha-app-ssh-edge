@@ -11,10 +11,12 @@ if ! bashio::fs.file_exists /data/.bash_history; then
 fi
 chmod 600 /data/.bash_history
 
-# Make Home Assistant TOKEN available on the CLI
+# Make the Supervisor API available on the CLI: over its Unix socket where
+# the Supervisor provides one, and with the token where it still issues one
 mkdir -p /etc/profile.d
 bashio::var.json \
-    supervisor_token "${SUPERVISOR_TOKEN}" \
+    supervisor_socket "${SUPERVISOR_SOCKET:-}" \
+    supervisor_token "${SUPERVISOR_TOKEN:-}" \
     | tempio \
         -template /usr/share/tempio/homeassistant.profile \
         -out /etc/profile.d/homeassistant.sh

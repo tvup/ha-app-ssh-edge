@@ -1,5 +1,5 @@
 # Base image updated by Renovate, update versionCompatibility on Alpine base bump
-ARG BUILD_FROM=ghcr.io/home-assistant/base:3.24-2026.11.0@sha256:58422480a299b16b6ea376c2167463206d430619ed02b40cd687c8bd6875519e
+ARG BUILD_FROM=ghcr.io/home-assistant/base:3.24-2026.11.1@sha256:5021aac8a4b7f2a1397e23a9749dfe9f736463ffa471df6b200216c68d530fe6
 FROM $BUILD_FROM
 
 # Setup base
@@ -20,6 +20,7 @@ RUN \
         ttyd \
         vim \
     && apk upgrade --no-cache \
+    && apk upgrade --no-cache \
         --repository=https://dl-cdn.alpinelinux.org/alpine/edge/main \
         $(apk info -q | grep '^openssh') \
     && ssh -V
@@ -32,7 +33,7 @@ RUN sed -i 's/^#[[:space:]]*\(include "\/usr\/share\/nano\/\*\.nanorc".*\)/\1/' 
 RUN sed -i "s|/bin/sh|/bin/bash|" /etc/passwd
 
 # Home Assistant CLI
-ARG CLI_VERSION=5.7.0
+ARG CLI_VERSION=6.1.1
 ARG TARGETARCH
 RUN \
     TARGETARCH="${TARGETARCH:-$(apk --print-arch)}" \

@@ -25,4 +25,4 @@ PasswordAuthentication yes
 PermitEmptyPasswords no
 {{ end }}
 
-PermitUserEnvironment SUPERVISOR_TOKEN
+PermitUserEnvironment SUPERVISOR_SOCKET,SUPERVISOR_TOKEN

@@ -1,1 +1,6 @@
+{{ if .supervisor_socket -}}
+SUPERVISOR_SOCKET={{ .supervisor_socket }}
+{{ end -}}
+{{ if .supervisor_token -}}
 SUPERVISOR_TOKEN={{ .supervisor_token }}
+{{ end -}}

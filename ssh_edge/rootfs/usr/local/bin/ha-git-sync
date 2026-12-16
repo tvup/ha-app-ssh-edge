@@ -11,10 +11,13 @@ readonly LOCK=/run/ha-git-sync.lock
 readonly MAX_FILE_BYTES=$((10 * 1024 * 1024))
 
 notify() {
-    # Vis en vedvarende notifikation i Home Assistant
+    # Vis en vedvarende notifikation i Home Assistant, over Supervisors
+    # Unix-socket, hvis den findes, ellers med token
     local message="$1"
-    curl -sf -o /dev/null -X POST \
-        -H "Authorization: Bearer ${SUPERVISOR_TOKEN}" \
+    local -a conn=()
+    [ -n "${SUPERVISOR_SOCKET:-}" ] && conn+=(--unix-socket "${SUPERVISOR_SOCKET}")
+    [ -n "${SUPERVISOR_TOKEN:-}" ] && conn+=(-H "Authorization: Bearer ${SUPERVISOR_TOKEN}")
+    curl -sf -o /dev/null -X POST "${conn[@]}" \
         -H "Content-Type: application/json" \
         -d "$(jq -n --arg m "${message}" \
             '{title: "Git-sync af /config fejlede", message: $m, notification_id: "ha_git_sync"}')" \
