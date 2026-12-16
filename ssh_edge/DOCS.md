@@ -96,9 +96,9 @@ Specifies whether TCP port forwarding (-L -R etc.) is permitted or not.
 
 ### Options `git_sync_enabled` and `git_sync_schedule`
 
-Commits and pushes changes in `/config` to its git remote on a schedule, so the repository never falls far behind the running system. Runs `/usr/local/bin/ha-git-sync` from `crond`; you can also run it by hand.
+Commits and pushes changes in `/config` to its git remote on a schedule, so the repository never falls far behind the running system. For a step-by-step setup guide, see the [README](https://github.com/tvup/ha-app-ssh-edge#git-sync-of-config). Runs `/usr/local/bin/ha-git-sync` from `crond`; you can also run it by hand.
 
-Requirements:
+If `/config` is not a git repository, the sync does nothing, so the option can stay on. To use it:
 
 - `/config` is a git repository with an upstream branch, and a `.gitignore` that keeps secrets, the database and `.storage` (apart from what you want tracked) out.
 - An SSH key with push access in `/root/.ssh` (persisted in `/data/.ssh`), e.g. a GitHub deploy key with write access, and `user.name`/`user.email` set in `/config/.git/config`.

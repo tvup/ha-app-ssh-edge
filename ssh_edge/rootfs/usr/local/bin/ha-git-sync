@@ -35,7 +35,12 @@ exec 9>"${LOCK}"
 flock -n 9 || { bashio::log.info "git-sync kører allerede"; exit 0; }
 
 cd "${REPO}" 2>/dev/null || fail "${REPO} findes ikke"
-git rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "${REPO} er ikke et git-repo"
+# Ikke sat op til git: spring stille over (sync er slået til som standard)
+if [ ! -d .git ]; then
+    bashio::log.info "git-sync: ${REPO} er ikke et git-repo; springer over"
+    exit 0
+fi
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "${REPO}/.git er ikke et gyldigt git-repo"
 
 # Afbryd rester af en tidligere mislykket rebase
 if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
