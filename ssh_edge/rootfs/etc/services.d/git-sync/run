@@ -1,12 +1,12 @@
 #!/usr/bin/with-contenv bashio
 # shellcheck shell=bash
 # ==============================================================================
-# Start crond til planlagt git-sync af /config, hvis det er slået til.
-# Begge options er valgfrie: mangler de, er sync slået til kl. 03:30.
+# Start crond for scheduled git sync of /config, if enabled.
+# Both options are optional: if missing, sync is on at 03:30.
 # ==============================================================================
 
 if bashio::config.false 'git_sync_enabled'; then
-    bashio::log.info "Git-sync er slået fra"
+    bashio::log.info "Git sync is disabled"
     exec sleep infinity
 fi
 
@@ -18,5 +18,5 @@ fi
 mkdir -p /etc/crontabs
 echo "${SCHEDULE} /usr/local/bin/ha-git-sync > /proc/1/fd/1 2>&1" > /etc/crontabs/root
 
-bashio::log.info "Git-sync af /config planlagt: ${SCHEDULE}"
+bashio::log.info "Git sync of /config scheduled: ${SCHEDULE}"
 exec crond -f -d 8 -c /etc/crontabs

@@ -187,7 +187,7 @@ terminal are briefly unavailable.
 4. When you change the app's own files (for example `rootfs/` or `config.yaml`), raise `version`
    in `ssh_edge/config.yaml` yourself. The workflow only raises it for package and upstream
    changes, and Home Assistant only rebuilds when the version changes.
-5. Run the workflow once by hand (**Actions → Automatisk opdatering → Run workflow**).
+5. Run the workflow once by hand (**Actions → Auto update → Run workflow**).
    The first run creates `packages.lock` without changing the version.
 
 GitHub disables scheduled workflows in repositories with no activity for 60 days. The

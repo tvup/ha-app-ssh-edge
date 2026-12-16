@@ -1,8 +1,8 @@
 #!/usr/bin/with-contenv bashio
 # shellcheck shell=bash
 # ==============================================================================
-# Commit og push ændringer i /config til git-remoten (kaldes af crond).
-# Stopper uden at pushe, hvis de nye ændringer ligner hemmeligheder.
+# Commit and push changes in /config to its git remote (run by crond).
+# Stops without pushing if the new changes look like secrets.
 # ==============================================================================
 set -o pipefail
 
@@ -11,8 +11,8 @@ readonly LOCK=/run/ha-git-sync.lock
 readonly MAX_FILE_BYTES=$((10 * 1024 * 1024))
 
 notify() {
-    # Vis en vedvarende notifikation i Home Assistant, over Supervisors
-    # Unix-socket, hvis den findes, ellers med token
+    # Show a persistent notification in Home Assistant, over the Supervisor's
+    # Unix socket if it exists, otherwise with the token
     local message="$1"
     local -a conn=()
     [ -n "${SUPERVISOR_SOCKET:-}" ] && conn+=(--unix-socket "${SUPERVISOR_SOCKET}")
@@ -20,9 +20,9 @@ notify() {
     curl -sf -o /dev/null -X POST "${conn[@]}" \
         -H "Content-Type: application/json" \
         -d "$(jq -n --arg m "${message}" \
-            '{title: "Git-sync af /config fejlede", message: $m, notification_id: "ha_git_sync"}')" \
+            '{title: "Git sync of /config failed", message: $m, notification_id: "ha_git_sync"}')" \
         http://supervisor/core/api/services/persistent_notification/create \
-        || bashio::log.warning "Kunne ikke sende notifikation til Home Assistant"
+        || bashio::log.warning "Could not send notification to Home Assistant"
 }
 
 fail() {
@@ -32,65 +32,66 @@ fail() {
 }
 
 exec 9>"${LOCK}"
-flock -n 9 || { bashio::log.info "git-sync kører allerede"; exit 0; }
+flock -n 9 || { bashio::log.info "git-sync is already running"; exit 0; }
 
-cd "${REPO}" 2>/dev/null || fail "${REPO} findes ikke"
-# Ikke sat op til git: spring stille over (sync er slået til som standard)
+cd "${REPO}" 2>/dev/null || fail "${REPO} does not exist"
+# Not set up for git: skip quietly (sync is on by default)
 if [ ! -d .git ]; then
-    bashio::log.info "git-sync: ${REPO} er ikke et git-repo; springer over"
+    bashio::log.info "git-sync: ${REPO} is not a git repository; skipping"
     exit 0
 fi
-git rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "${REPO}/.git er ikke et gyldigt git-repo"
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "${REPO}/.git is not a valid git repository"
 
-# Afbryd rester af en tidligere mislykket rebase
+# Don't commit on top of an unfinished rebase
 if [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
-    fail "Et tidligere rebase er ikke afsluttet. Ryd op manuelt i ${REPO}."
+    fail "A previous rebase is unfinished. Clean up ${REPO} by hand."
 fi
 
-git add -A || fail "git add fejlede"
+git add -A || fail "git add failed"
 
 if git diff --cached --quiet; then
-    bashio::log.info "git-sync: ingen ændringer"
+    bashio::log.info "git-sync: no changes"
 else
-    # Sikkerhedstjek: hemmeligheder i klartekst blandt de tilføjede linjer
+    # Safety check: plaintext secrets among the added lines
     suspicious=$(git diff --cached -U0 \
         | grep '^+' | grep -v '^+++' | grep -v '!secret' \
         | grep -inE "((password|passwd|api[_-]?key|client_secret|refresh_token|access_token|private_key)[\"']?[[:space:]]*[:=][[:space:]]*[\"']?[A-Za-z0-9/+_.-]{8,})|GOCSPX-|-----BEGIN [A-Z ]*PRIVATE KEY" \
         | cut -c1-120)
     if [ -n "${suspicious}" ]; then
         git reset -q
-        fail "Mulige hemmeligheder i nye ændringer; intet er committet. Tilføj filen til .gitignore eller brug !secret. Fund: ${suspicious}"
+        fail "Possible secrets in new changes; nothing was committed. Add the file to .gitignore or use !secret. Matches: ${suspicious}"
     fi
 
-    # Store filer hører ikke hjemme i git
+    # Large files don't belong in git
     while IFS= read -r file; do
         [ -f "${file}" ] || continue
         if [ "$(stat -c %s "${file}")" -gt "${MAX_FILE_BYTES}" ]; then
             git reset -q
-            fail "Filen ${file} er over 10 MB; intet er committet. Tilføj den til .gitignore."
+            fail "${file} is over 10 MB; nothing was committed. Add it to .gitignore."
         fi
     done < <(git diff --cached --name-only --diff-filter=AM)
 
     changed=$(git diff --cached --name-only | head -50)
     count=$(git diff --cached --name-only | wc -l)
-    git commit -q -F - <<MSG || fail "git commit fejlede"
-Automatisk sync $(date '+%Y-%m-%d %H:%M') (${count} filer)
+    git commit -q -F - <<MSG || fail "git commit failed"
+Automatic sync $(date '+%Y-%m-%d %H:%M') (${count} files)
 
 ${changed}
 MSG
-    bashio::log.info "git-sync: committede ${count} filer"
+    bashio::log.info "git-sync: committed ${count} files"
 fi
 
-# Kun push: /config er kilden. Remote-commits merges aldrig automatisk ind,
-# for så ville remoten blive en deploy-vej til den kørende konfiguration.
-git fetch -q || fail "git fetch fejlede"
+# Push only: /config is the source of truth. Remote commits are never merged
+# in automatically, or the remote would become a deploy path into the running
+# configuration.
+git fetch -q || fail "git fetch failed"
 behind=$(git rev-list --count 'HEAD..@{u}' 2>/dev/null) \
-    || fail "Grenen har ingen upstream (git branch --set-upstream-to)"
+    || fail "The branch has no upstream (git branch --set-upstream-to)"
 if [ "${behind}" -gt 0 ]; then
-    fail "Remoten har ${behind} commit(s), som /config ikke har; intet er pushet. Gennemse dem og merge manuelt i /config."
+    fail "The remote has ${behind} commit(s) that /config lacks; nothing was pushed. Review them and merge by hand in /config."
 fi
 
 if [ -n "$(git log '@{u}..' --oneline 2>/dev/null)" ]; then
-    git push -q || fail "git push fejlede"
-    bashio::log.info "git-sync: pushet"
+    git push -q || fail "git push failed"
+    bashio::log.info "git-sync: pushed"
 fi
