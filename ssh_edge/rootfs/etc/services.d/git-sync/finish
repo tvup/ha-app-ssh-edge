@@ -1,0 +1,6 @@
+#!/usr/bin/env bashio
+# vim: ft=bash
+# ==============================================================================
+# crond stoppede; s6 genstarter den
+# ==============================================================================
+bashio::log.warning "crond stoppede (exit $1) – genstarter"

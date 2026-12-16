@@ -1,5 +1,5 @@
 ---
-version: 10.6.0-edge.1
+version: 10.6.0-edge.2
 slug: ssh_edge
 name: Terminal & SSH (OpenSSH edge)
 description: Terminal & SSH with OpenSSH from Alpine edge
@@ -10,6 +10,7 @@ arch:
 audio: true
 hassio_api: true
 hassio_role: manager
+homeassistant_api: true
 host_dbus: true
 ingress: true
 init: false
@@ -27,6 +28,9 @@ options:
   apks: []
   server:
     tcp_forwarding: false
+  git_sync:
+    enabled: true
+    schedule: "30 3 * * *"
 panel_icon: mdi:console
 panel_title: Terminal
 ports:
@@ -39,5 +43,8 @@ schema:
     - str
   server:
     tcp_forwarding: bool
+  git_sync:
+    enabled: bool
+    schedule: match(^\S+ \S+ \S+ \S+ \S+$)
 startup: services
 uart: true

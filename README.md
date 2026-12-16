@@ -2,7 +2,9 @@
 
 Kopi af Home Assistants officielle [Terminal & SSH](https://github.com/home-assistant/app-ssh)-tilføjelse
 (upstream commit `8f5da32`), hvor OpenSSH opgraderes til den nyeste version fra Alpine **edge**
-(p.t. OpenSSH 10.6p2). Alt andet er uændret.
+(p.t. OpenSSH 10.6p2). Desuden er der tilføjet planlagt **git-sync af `/config`** (option `git_sync`, se
+`ssh_edge/DOCS.md`): crond committer og pusher ændringer hver nat og stopper med en notifikation i Home Assistant,
+hvis ændringerne ligner hemmeligheder. Alt andet er uændret.
 
 Tilføjelsen bygges lokalt på Home Assistant (intet færdigt image).
 
