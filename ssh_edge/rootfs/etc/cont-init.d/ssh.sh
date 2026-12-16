@@ -40,7 +40,7 @@ elif bashio::config.has_value 'password'; then
 
     PASSWORD=$(bashio::config 'password')
     echo "root:${PASSWORD}" | chpasswd 2&> /dev/null
-elif bashio::var.has_value "$(bashio::addon.port 22)"; then
+elif bashio::var.has_value "$(bashio::app.port 22)"; then
     bashio::exit.nok "You need to setup a login!"
 fi
 
