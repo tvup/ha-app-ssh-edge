@@ -1,5 +1,5 @@
 ---
-version: 10.6.0-edge.7
+version: 10.6.0-edge.8
 slug: ssh_edge
 name: Terminal & SSH (OpenSSH edge)
 description: Terminal & SSH with OpenSSH from Alpine edge
