@@ -1,5 +1,5 @@
 ---
-version: 10.6.0-edge.11
+version: 10.6.0-edge.12
 slug: ssh_edge
 name: Terminal & SSH (OpenSSH edge)
 description: Terminal & SSH with OpenSSH from Alpine edge
@@ -31,6 +31,7 @@ options:
   git_sync_enabled: true
   git_sync_schedule: "30 3 * * *"
   aicommit_enabled: false
+  ack_enabled: false
 panel_icon: mdi:console
 panel_title: Terminal
 ports:
@@ -46,5 +47,6 @@ schema:
   git_sync_enabled: bool?
   git_sync_schedule: match(^\S+ \S+ \S+ \S+ \S+$)?
   aicommit_enabled: bool?
+  ack_enabled: bool?
 startup: services
 uart: true

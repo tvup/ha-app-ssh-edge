@@ -29,5 +29,10 @@ configuration:
       Install Node.js and aicommit, which writes git commit messages with AI.
       Needs an API key, and sends your staged changes to the AI provider.
       Default off.
+  ack_enabled:
+    name: ack
+    description: >-
+      Install ack, a search tool like grep, made for searching source code.
+      Default off.
 network:
   22/tcp: SSH Port

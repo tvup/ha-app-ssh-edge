@@ -1,0 +1,27 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Install the search tool ack in the background, if enabled. Runs as a
+# service, so SSH never waits for the download or fails because of it.
+# ==============================================================================
+
+# Set by finish if this service stopped unexpectedly
+if [[ -e /tmp/ack.stopped ]]; then
+    bashio::log.warning "ack service stopped unexpectedly, restart the app to try again"
+    exec sleep infinity
+fi
+
+if ! bashio::config.true 'ack_enabled'; then
+    bashio::log.info "ack is disabled"
+    exec sleep infinity
+fi
+
+# --wait: another service may be installing packages at the same time
+# Whatever goes wrong here must never affect SSH: log it and try again later
+until apk add --quiet --no-cache --wait 120 ack && ack --version > /dev/null; do
+    bashio::log.warning "Could not install ack, trying again in 5 minutes"
+    sleep 300 || true
+done
+
+bashio::log.info "ack is ready"
+exec sleep infinity

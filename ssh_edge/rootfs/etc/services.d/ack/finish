@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# ack is optional and must never affect SSH. If its service stops unexpectedly,
+# leave a mark so that run stays idle after s6 restarts it. Do not exit 125 here:
+# during startup, s6 would treat that as a failed start and stop the whole app.
+# ==============================================================================
+
+# 256 with signal 15 is a normal shutdown
+if [[ "$1" -ne 256 ]] || [[ "$2" -ne 15 ]]; then
+    touch /tmp/ack.stopped
+fi
+exit 0

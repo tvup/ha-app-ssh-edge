@@ -1,8 +1,12 @@
-#!/usr/bin/env bashio
-# vim: ft=bash
+#!/usr/bin/env bash
 # ==============================================================================
-# aicommit is optional: if its service stops unexpectedly, leave it stopped (125)
-# instead of restarting it over and over. SSH and the web terminal keep running.
+# aicommit is optional and must never affect SSH. If its service stops unexpectedly,
+# leave a mark so that run stays idle after s6 restarts it. Do not exit 125 here:
+# during startup, s6 would treat that as a failed start and stop the whole app.
 # ==============================================================================
-bashio::log.warning "aicommit service stopped (exit $1), restart the app to try again"
-exit 125
+
+# 256 with signal 15 is a normal shutdown
+if [[ "$1" -ne 256 ]] || [[ "$2" -ne 15 ]]; then
+    touch /tmp/aicommit.stopped
+fi
+exit 0

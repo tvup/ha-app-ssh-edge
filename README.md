@@ -2,7 +2,7 @@
 
 A Home Assistant app (add-on) based on the official
 [Terminal & SSH](https://github.com/home-assistant/app-ssh) app (upstream commit `5296b43`),
-with four additions:
+with five additions:
 
 1. **Latest OpenSSH.** OpenSSH is upgraded to the newest version in Alpine **edge**
    (currently OpenSSH 10.6p2), instead of the older version in Alpine stable.
@@ -14,6 +14,8 @@ with four additions:
 4. **aicommit** (optional, off by default). Turn on `aicommit_enabled` to get
    [aicommit](https://github.com/negoziator/ai-commit), which writes git commit messages with AI.
    See [`ssh_edge/DOCS.md`](ssh_edge/DOCS.md#option-aicommit_enabled).
+5. **ack** (optional, off by default). Turn on `ack_enabled` to get the search tool
+   [ack](https://beyondgrep.com).
 
 Everything else behaves exactly like the official app. For general usage, such as the web
 terminal, SSH keys and the `ha` CLI, see [`ssh_edge/DOCS.md`](ssh_edge/DOCS.md).

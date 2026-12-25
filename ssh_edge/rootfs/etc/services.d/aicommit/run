@@ -7,6 +7,12 @@
 readonly PACKAGE="@negoziator/ai-commit"
 readonly SETTINGS=/data/.aicommit
 
+# Set by finish if this service stopped unexpectedly
+if [[ -e /tmp/aicommit.stopped ]]; then
+    bashio::log.warning "aicommit service stopped unexpectedly, restart the app to try again"
+    exec sleep infinity
+fi
+
 if ! bashio::config.true 'aicommit_enabled'; then
     bashio::log.info "aicommit is disabled"
     exec sleep infinity
@@ -17,7 +23,7 @@ install_aicommit() {
     touch "${SETTINGS}" \
         && chmod 600 "${SETTINGS}" \
         && ln -sfn "${SETTINGS}" "${HOME}/.aicommit" \
-        && apk add --quiet --no-cache nodejs npm \
+        && apk add --quiet --no-cache --wait 120 nodejs npm \
         && npm install --global --ignore-scripts --no-audit --no-fund --loglevel=error \
             "${PACKAGE}@${AICOMMIT_VERSION}" \
         && aicommit --version > /dev/null
@@ -26,7 +32,7 @@ install_aicommit() {
 # Whatever goes wrong here must never affect SSH: log it and try again later
 until install_aicommit; do
     bashio::log.warning "Could not install aicommit, trying again in 5 minutes"
-    sleep 300
+    sleep 300 || true
 done
 
 bashio::log.info "aicommit ${AICOMMIT_VERSION} is ready"

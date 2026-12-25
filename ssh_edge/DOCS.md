@@ -69,6 +69,7 @@ server:
 git_sync_enabled: true
 git_sync_schedule: "30 3 * * *"
 aicommit_enabled: false
+ack_enabled: false
 ```
 
 ### Option: `apks`
@@ -137,6 +138,17 @@ aicommit
 ```
 
 **Note**: _aicommit sends the staged changes to the AI provider. Check that they contain no secrets._
+
+### Option: `ack_enabled`
+
+Installs [ack](https://beyondgrep.com), a search tool like grep, made for searching source code. Optional; default off.
+
+It is downloaded in the background at every start, about 40 MB. SSH does not wait for it. The app log says when ack is ready; without internet access it tries again every 5 minutes.
+
+```bash
+cd /config
+ack --yaml 'binary_sensor.front_door'
+```
 
 ## Network
 
