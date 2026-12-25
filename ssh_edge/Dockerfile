@@ -47,6 +47,10 @@ RUN \
     && chmod a+x /usr/bin/ha \
     && /usr/bin/ha completion > /usr/share/bash-completion/completions/ha
 
+# Optional aicommit: only the version is fixed here. It is installed at startup if enabled.
+ARG AICOMMIT_VERSION=2.95.0
+ENV AICOMMIT_VERSION="${AICOMMIT_VERSION}"
+
 # Copy data
 COPY rootfs /
 

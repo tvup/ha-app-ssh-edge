@@ -1,0 +1,36 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Install aicommit (and Node.js) in the background, if enabled. Runs as a
+# service, so SSH never waits for the download or fails because of it.
+# ==============================================================================
+readonly PACKAGE="@negoziator/ai-commit"
+readonly SETTINGS=/data/.aicommit
+
+if ! bashio::config.true 'aicommit_enabled'; then
+    bashio::log.info "aicommit is disabled"
+    exec sleep infinity
+fi
+
+install_aicommit() {
+    # Persist the settings (including the API key) by redirecting them to /data
+    touch "${SETTINGS}" \
+        && chmod 600 "${SETTINGS}" \
+        && ln -sfn "${SETTINGS}" "${HOME}/.aicommit" \
+        && apk add --quiet --no-cache nodejs npm \
+        && npm install --global --ignore-scripts --no-audit --no-fund --loglevel=error \
+            "${PACKAGE}@${AICOMMIT_VERSION}" \
+        && aicommit --version > /dev/null
+}
+
+# Whatever goes wrong here must never affect SSH: log it and try again later
+until install_aicommit; do
+    bashio::log.warning "Could not install aicommit, trying again in 5 minutes"
+    sleep 300
+done
+
+bashio::log.info "aicommit ${AICOMMIT_VERSION} is ready"
+if [[ ! -s "${SETTINGS}" ]]; then
+    bashio::log.info "aicommit has no API key yet, see the documentation"
+fi
+exec sleep infinity

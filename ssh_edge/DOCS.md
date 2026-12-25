@@ -68,6 +68,7 @@ server:
   tcp_forwarding: false
 git_sync_enabled: true
 git_sync_schedule: "30 3 * * *"
+aicommit_enabled: false
 ```
 
 ### Option: `apks`
@@ -112,6 +113,30 @@ Turn the scheduled sync on or off. Optional; default on.
 #### Option `git_sync_schedule`
 
 Cron expression (five fields) in the app's time zone. Optional; default every night at 03:30.
+
+### Option: `aicommit_enabled`
+
+Installs Node.js and [aicommit](https://github.com/negoziator/ai-commit), which writes git commit messages with AI. Optional; default off.
+
+They are downloaded in the background at every start, about 60 MB. SSH does not wait for it. The app log says when aicommit is ready; without internet access it tries again every 5 minutes.
+
+Add your API key once. It is stored in `/data/.aicommit`, so it survives restarts and updates, but it is also included in backups of this app. If aicommit is already set up on your own computer, copy its settings:
+
+```bash
+ssh root@<home-assistant> 'cat > /data/.aicommit' < ~/.aicommit
+```
+
+Otherwise, run `nano /data/.aicommit` in the terminal and add a line such as `OPENAI_KEY=<your key>`. See the aicommit documentation for other providers.
+
+Then use it on your staged changes:
+
+```bash
+cd /config
+git add <files>
+aicommit
+```
+
+**Note**: _aicommit sends the staged changes to the AI provider. Check that they contain no secrets._
 
 ## Network
 

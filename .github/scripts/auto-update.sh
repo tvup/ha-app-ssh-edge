@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # Keep the app up to date:
-#   1. Take the base image and HA CLI version from upstream home-assistant/app-ssh
+#   1. Take the base image and HA CLI version from upstream home-assistant/app-ssh,
+#      and the newest aicommit version from npm
 #   2. Build the image (newest OpenSSH from edge + newest stable packages)
 #   3. Write every package version to ssh_edge/packages.lock
 #   4. If anything changed: raise version in config.yaml so Home Assistant sees
@@ -36,6 +37,14 @@ fi
 if [[ "${up_cli}" != "${cur_cli}" ]]; then
     sed -i "s|^ARG CLI_VERSION=.*|${up_cli}|" "${DOCKERFILE}"
     changes+=("HA CLI: ${cur_cli#*=} -> ${up_cli#*=}")
+fi
+
+# The optional aicommit must never stop the other updates: skip it if npm is unreachable
+cur_aic=$(grep -m1 '^ARG AICOMMIT_VERSION=' "${DOCKERFILE}" | cut -d= -f2)
+up_aic=$(curl -fsSL https://registry.npmjs.org/@negoziator/ai-commit/latest | jq -r '.version') || up_aic=""
+if [[ "${up_aic}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "${up_aic}" != "${cur_aic}" ]]; then
+    sed -i "s|^ARG AICOMMIT_VERSION=.*|ARG AICOMMIT_VERSION=${up_aic}|" "${DOCKERFILE}"
+    changes+=("aicommit: ${cur_aic} -> ${up_aic}")
 fi
 
 # --- 2. Build --------------------------------------------------------------------

@@ -1,0 +1,8 @@
+#!/usr/bin/env bashio
+# vim: ft=bash
+# ==============================================================================
+# aicommit is optional: if its service stops unexpectedly, leave it stopped (125)
+# instead of restarting it over and over. SSH and the web terminal keep running.
+# ==============================================================================
+bashio::log.warning "aicommit service stopped (exit $1), restart the app to try again"
+exit 125

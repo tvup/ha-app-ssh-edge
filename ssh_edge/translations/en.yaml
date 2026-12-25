@@ -23,5 +23,11 @@ configuration:
   git_sync_schedule:
     name: Git sync schedule
     description: Cron expression (five fields). Default 30 3 * * * (03:30).
+  aicommit_enabled:
+    name: aicommit
+    description: >-
+      Install Node.js and aicommit, which writes git commit messages with AI.
+      Needs an API key, and sends your staged changes to the AI provider.
+      Default off.
 network:
   22/tcp: SSH Port

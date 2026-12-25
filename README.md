@@ -2,7 +2,7 @@
 
 A Home Assistant app (add-on) based on the official
 [Terminal & SSH](https://github.com/home-assistant/app-ssh) app (upstream commit `5296b43`),
-with three additions:
+with four additions:
 
 1. **Latest OpenSSH.** OpenSSH is upgraded to the newest version in Alpine **edge**
    (currently OpenSSH 10.6p2), instead of the older version in Alpine stable.
@@ -11,6 +11,9 @@ with three additions:
    is actually running.
 3. **Automatic updates.** A nightly GitHub Action follows upstream, rebuilds the image and
    publishes a new version whenever a package changes, including security fixes in Alpine stable.
+4. **aicommit** (optional, off by default). Turn on `aicommit_enabled` to get
+   [aicommit](https://github.com/negoziator/ai-commit), which writes git commit messages with AI.
+   See [`ssh_edge/DOCS.md`](ssh_edge/DOCS.md#option-aicommit_enabled).
 
 Everything else behaves exactly like the official app. For general usage, such as the web
 terminal, SSH keys and the `ha` CLI, see [`ssh_edge/DOCS.md`](ssh_edge/DOCS.md).
@@ -162,7 +165,8 @@ Both options are optional. If you edit them in YAML mode, add them at the top le
 The workflow [`.github/workflows/auto-update.yaml`](.github/workflows/auto-update.yaml) runs every night. It:
 
 1. Copies the base image and HA CLI version from upstream
-   [`home-assistant/app-ssh`](https://github.com/home-assistant/app-ssh).
+   [`home-assistant/app-ssh`](https://github.com/home-assistant/app-ssh), and the newest
+   aicommit version from npm.
 2. Builds the image on `aarch64` with the newest OpenSSH from edge and the newest Alpine stable packages.
 3. Writes every package version to [`ssh_edge/packages.lock`](ssh_edge/packages.lock).
 4. If anything changed, raises `version` in `ssh_edge/config.yaml` and commits. The commit
