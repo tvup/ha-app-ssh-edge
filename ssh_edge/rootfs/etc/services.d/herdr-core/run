@@ -7,6 +7,9 @@
 # ==============================================================================
 readonly RELEASES=https://releases.herdr.dev/core
 readonly TARGET_DIR=/usr/local/bin
+# The core's identity and terminals live here. Herdr refuses a machine whose
+# core id changes, so it must survive restarts and updates: keep it in /data.
+readonly STATE=/data/herdr-core
 
 # Set by finish if this service stopped unexpectedly
 if [[ -e /tmp/herdr-core.stopped ]]; then
@@ -30,6 +33,11 @@ esac
 
 install_herdr_core() {
     local tmp manifest url want
+    # Before herdr-core exists, so no core can start with a fresh identity
+    mkdir -p "${STATE}" "${HOME}/.local/state" \
+        && chmod 700 "${STATE}" \
+        && ln -sfn "${STATE}" "${HOME}/.local/state/herdr-core" \
+        || return 1
     tmp=$(mktemp -d) || return 1
     # The pinned version's manifest gives the download and its checksum
     manifest=$(curl -fsSL "${RELEASES}/${HC_VERSION}/manifest.json") \

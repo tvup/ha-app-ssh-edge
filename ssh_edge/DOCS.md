@@ -159,6 +159,8 @@ It is downloaded in the background at every start, about 9 MB, and its checksum 
 
 Add Home Assistant as a machine in Herdr with `root@<home-assistant>` and a key from `authorized_keys`. Herdr runs `herdr-core connect` over SSH; it is installed in `/usr/local/bin`, with `hc` beside it.
 
+Its state, including the core's identity that Herdr checks, is kept in `/data/herdr-core`, so it survives restarts and updates and is included in backups of this app.
+
 **Note**: _Terminals run inside this app's container. Restarting or updating the app ends them._
 
 ## Network
