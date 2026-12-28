@@ -34,5 +34,10 @@ configuration:
     description: >-
       Install ack, a search tool like grep, made for searching source code.
       Default off.
+  herdr_core_enabled:
+    name: herdr-core
+    description: >-
+      Install herdr-core, so the Herdr app on your computer can run terminals
+      and agents here over SSH. Default off.
 network:
   22/tcp: SSH Port

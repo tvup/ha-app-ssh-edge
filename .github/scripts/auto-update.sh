@@ -47,6 +47,14 @@ if [[ "${up_aic}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "${up_aic}" != "${cur_aic}" ]];
     changes+=("aicommit: ${cur_aic} -> ${up_aic}")
 fi
 
+# Likewise herdr-core: skip it if its release server is unreachable
+cur_hc=$(grep -m1 '^ARG HC_VERSION=' "${DOCKERFILE}" | cut -d= -f2)
+up_hc=$(curl -fsSL https://releases.herdr.dev/core/latest.json | jq -r '.version') || up_hc=""
+if [[ "${up_hc}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "${up_hc}" != "${cur_hc}" ]]; then
+    sed -i "s|^ARG HC_VERSION=.*|ARG HC_VERSION=${up_hc}|" "${DOCKERFILE}"
+    changes+=("herdr-core: ${cur_hc} -> ${up_hc}")
+fi
+
 # --- 2. Build --------------------------------------------------------------------
 docker build --pull --no-cache -t "${IMAGE}" "${APP}"
 

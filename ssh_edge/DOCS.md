@@ -70,6 +70,7 @@ git_sync_enabled: true
 git_sync_schedule: "30 3 * * *"
 aicommit_enabled: false
 ack_enabled: false
+herdr_core_enabled: false
 ```
 
 ### Option: `apks`
@@ -149,6 +150,16 @@ It is downloaded in the background at every start, about 40 MB. SSH does not wai
 cd /config
 ack --yaml 'binary_sensor.front_door'
 ```
+
+### Option: `herdr_core_enabled`
+
+Installs [herdr-core](https://herdr.dev), so the Herdr app on your own computer can run terminals and agents in this app over SSH. Optional; default off.
+
+It is downloaded in the background at every start, about 9 MB, and its checksum is checked against the release manifest. SSH does not wait for it. The app log says when herdr-core is ready; without internet access it tries again every 5 minutes.
+
+Add Home Assistant as a machine in Herdr with `root@<home-assistant>` and a key from `authorized_keys`. Herdr runs `herdr-core connect` over SSH; it is installed in `/usr/local/bin`, with `hc` beside it.
+
+**Note**: _Terminals run inside this app's container. Restarting or updating the app ends them._
 
 ## Network
 

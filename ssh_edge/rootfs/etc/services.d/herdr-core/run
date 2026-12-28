@@ -1,0 +1,56 @@
+#!/usr/bin/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Install herdr-core in the background, if enabled. Runs as a service, so SSH
+# never waits for the download or fails because of it. The Herdr app on your
+# own computer runs `herdr-core connect` over SSH; it finds it in PATH.
+# ==============================================================================
+readonly RELEASES=https://releases.herdr.dev/core
+readonly TARGET_DIR=/usr/local/bin
+
+# Set by finish if this service stopped unexpectedly
+if [[ -e /tmp/herdr-core.stopped ]]; then
+    bashio::log.warning "herdr-core service stopped unexpectedly, restart the app to try again"
+    exec sleep infinity
+fi
+
+if ! bashio::config.true 'herdr_core_enabled'; then
+    bashio::log.info "herdr-core is disabled"
+    exec sleep infinity
+fi
+
+case "$(uname -m)" in
+    x86_64 | amd64) TARGET=linux-x86_64 ;;
+    aarch64 | arm64) TARGET=linux-aarch64 ;;
+    *)
+        bashio::log.warning "herdr-core has no build for $(uname -m)"
+        exec sleep infinity
+        ;;
+esac
+
+install_herdr_core() {
+    local tmp manifest url want
+    tmp=$(mktemp -d) || return 1
+    # The pinned version's manifest gives the download and its checksum
+    manifest=$(curl -fsSL "${RELEASES}/${HC_VERSION}/manifest.json") \
+        && url=$(jq -er --arg t "${TARGET}" '.targets[$t].url' <<< "${manifest}") \
+        && want=$(jq -er --arg t "${TARGET}" '.targets[$t].sha256' <<< "${manifest}") \
+        && curl -fsSL "${url}" -o "${tmp}/hc.tar.gz" \
+        && [[ "$(sha256sum "${tmp}/hc.tar.gz" | cut -d" " -f1)" == "${want}" ]] \
+        && tar -xzf "${tmp}/hc.tar.gz" -C "${tmp}" herdr-core \
+        && install -m 755 "${tmp}/herdr-core" "${TARGET_DIR}/herdr-core" \
+        && { [[ -e "${TARGET_DIR}/hc" ]] || ln -s herdr-core "${TARGET_DIR}/hc"; } \
+        && herdr-core --version > /dev/null
+    local status=$?
+    rm -rf "${tmp}"
+    return "${status}"
+}
+
+# Whatever goes wrong here must never affect SSH: log it and try again later
+until install_herdr_core; do
+    bashio::log.warning "Could not install herdr-core, trying again in 5 minutes"
+    sleep 300 || true
+done
+
+bashio::log.info "herdr-core ${HC_VERSION} is ready"
+exec sleep infinity

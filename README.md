@@ -16,6 +16,9 @@ with five additions:
    See [`ssh_edge/DOCS.md`](ssh_edge/DOCS.md#option-aicommit_enabled).
 5. **ack** (optional, off by default). Turn on `ack_enabled` to get the search tool
    [ack](https://beyondgrep.com).
+6. **herdr-core** (optional, off by default). Turn on `herdr_core_enabled` so the
+   [Herdr](https://herdr.dev) app can run terminals and agents here over SSH.
+   See [`ssh_edge/DOCS.md`](ssh_edge/DOCS.md#option-herdr_core_enabled).
 
 Everything else behaves exactly like the official app. For general usage, such as the web
 terminal, SSH keys and the `ha` CLI, see [`ssh_edge/DOCS.md`](ssh_edge/DOCS.md).
@@ -168,7 +171,7 @@ The workflow [`.github/workflows/auto-update.yaml`](.github/workflows/auto-updat
 
 1. Copies the base image and HA CLI version from upstream
    [`home-assistant/app-ssh`](https://github.com/home-assistant/app-ssh), and the newest
-   aicommit version from npm.
+   aicommit version from npm, and the newest herdr-core release.
 2. Builds the image on `aarch64` with the newest OpenSSH from edge and the newest Alpine stable packages.
 3. Writes every package version to [`ssh_edge/packages.lock`](ssh_edge/packages.lock).
 4. If anything changed, raises `version` in `ssh_edge/config.yaml` and commits. The commit

@@ -51,6 +51,10 @@ RUN \
 ARG AICOMMIT_VERSION=2.95.0
 ENV AICOMMIT_VERSION="${AICOMMIT_VERSION}"
 
+# Optional herdr-core: only the version is fixed here. It is installed at startup if enabled.
+ARG HC_VERSION=0.1.23
+ENV HC_VERSION="${HC_VERSION}"
+
 # Copy data
 COPY rootfs /
 
