@@ -33,7 +33,7 @@ RUN sed -i 's/^#[[:space:]]*\(include "\/usr\/share\/nano\/\*\.nanorc".*\)/\1/' 
 RUN sed -i "s|/bin/sh|/bin/bash|" /etc/passwd
 
 # Home Assistant CLI
-ARG CLI_VERSION=6.1.1
+ARG CLI_VERSION=6.2.0
 ARG TARGETARCH
 RUN \
     TARGETARCH="${TARGETARCH:-$(apk --print-arch)}" \
